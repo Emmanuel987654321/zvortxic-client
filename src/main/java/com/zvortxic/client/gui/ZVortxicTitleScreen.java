@@ -15,7 +15,6 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -263,72 +262,90 @@ public class ZVortxicTitleScreen extends Screen {
 
         // Optional wings, horns & sparkles overlay matching the screenshot
         if (showWings) {
-            int wingW = 152;
-            int wingH = 104;
+            int wingW = 156;
+            int wingH = 108;
             g.blit(
                     RenderPipelines.GUI_TEXTURED,
                     WINGS_HALO,
                     cx - wingW / 2,
-                    iy - 34,
+                    iy - 36,
                     0.0f, 0.0f,
                     wingW, wingH,
                     wingW, wingH
             );
         }
 
-        // Get player username & skin texture
+        // Get player username & real Mojang skin texture (with default skin fallback)
         String username = getDisplayUsername();
         UUID uuid = this.minecraft.getUser() != null && this.minecraft.getUser().getProfileId() != null
                 ? this.minecraft.getUser().getProfileId()
                 : UUID.nameUUIDFromBytes(username.getBytes());
 
-        Identifier skinTex = DefaultPlayerSkin.get(uuid).body().texturePath();
+        SkinFetcher.SkinEntry skin = SkinFetcher.get(username, uuid);
+        Identifier skinTex = skin.texture();
+        int texW = skin.width();
+        int texH = skin.height();
+        boolean hasSecondLayer = texH >= 64;
+        boolean slim = skin.slim();
 
-        // Subtle purple glow halo around character silhouette
-        int glowOuter = RenderUtil.withAlpha(accent, 52);
-        int glowInner = RenderUtil.withAlpha(accent, 110);
-        RenderUtil.fillRoundedRect(g, cx - 18, iy + 30, 36, 40, 4, glowOuter);
-        RenderUtil.fillRoundedRect(g, cx - 16, iy + 0, 32, 32, 4, glowOuter);
+        // Subtle purple glow halo behind character silhouette
+        int glowOuter = RenderUtil.withAlpha(accent, 42);
+        RenderUtil.fillRoundedRect(g, cx - 22, iy + 26, 44, 46, 8, glowOuter);
+        RenderUtil.fillRoundedRect(g, cx - 18, iy - 2, 36, 36, 8, glowOuter);
 
-        // Draw crisp front-facing Minecraft character from 64x64 skin texture
+        // Draw crisp front-facing Minecraft character from skin texture
         // Head (8x8 -> 28x28)
         int headSize = 28;
         int headX = cx - headSize / 2;
         int headY = iy + 2;
-        RenderUtil.drawRoundedBorder(g, headX - 1, headY - 1, headSize + 2, headSize + 2, 1, glowInner);
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, headX, headY, 8.0f, 8.0f, headSize, headSize, 8, 8, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, headX, headY, 8.0f, 8.0f, headSize, headSize, 8, 8, texW, texH);
         // Hat layer
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, headX - 1, headY - 1, 40.0f, 8.0f, headSize + 2, headSize + 2, 8, 8, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, headX - 1, headY - 1, 40.0f, 8.0f, headSize + 2, headSize + 2, 8, 8, texW, texH);
 
         // Torso (8x12 -> 28x38)
         int bodyW = 28;
         int bodyH = 38;
         int bodyX = cx - bodyW / 2;
         int bodyY = headY + headSize;
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX, bodyY, 20.0f, 20.0f, bodyW, bodyH, 8, 12, 64, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX, bodyY, 20.0f, 36.0f, bodyW, bodyH, 8, 12, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX, bodyY, 20.0f, 20.0f, bodyW, bodyH, 8, 12, texW, texH);
+        if (hasSecondLayer) {
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX, bodyY, 20.0f, 36.0f, bodyW, bodyH, 8, 12, texW, texH);
+        }
 
-        // Left & Right Arms (4x12 -> 12x38)
-        int armW = 12;
+        // Left & Right Arms (slim 3x12 or classic 4x12)
+        int armTexW = slim ? 3 : 4;
+        int armW = slim ? 10 : 12;
         int armH = 38;
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX - armW, bodyY, 44.0f, 20.0f, armW, armH, 4, 12, 64, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX + bodyW, bodyY, 36.0f, 52.0f, armW, armH, 4, 12, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX - armW, bodyY, 44.0f, 20.0f, armW, armH, armTexW, 12, texW, texH);
+        if (hasSecondLayer) {
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX - armW, bodyY, 44.0f, 36.0f, armW, armH, armTexW, 12, texW, texH);
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX + bodyW, bodyY, 36.0f, 52.0f, armW, armH, armTexW, 12, texW, texH);
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX + bodyW, bodyY, 52.0f, 52.0f, armW, armH, armTexW, 12, texW, texH);
+        } else {
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, bodyX + bodyW, bodyY, 44.0f, 20.0f, armW, armH, armTexW, 12, texW, texH);
+        }
 
         // Left & Right Legs (4x12 -> 14x38)
         int legW = 14;
         int legH = 38;
         int legY = bodyY + bodyH;
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx - legW, legY, 4.0f, 20.0f, legW, legH, 4, 12, 64, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx, legY, 20.0f, 52.0f, legW, legH, 4, 12, 64, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx - legW, legY, 4.0f, 20.0f, legW, legH, 4, 12, texW, texH);
+        if (hasSecondLayer) {
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx - legW, legY, 4.0f, 36.0f, legW, legH, 4, 12, texW, texH);
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx, legY, 20.0f, 52.0f, legW, legH, 4, 12, texW, texH);
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx, legY, 4.0f, 52.0f, legW, legH, 4, 12, texW, texH);
+        } else {
+            g.blit(RenderPipelines.GUI_TEXTURED, skinTex, cx, legY, 4.0f, 20.0f, legW, legH, 4, 12, texW, texH);
+        }
 
-        // Dark rounded nametag pill above head
+        // Dark rounded nametag pill above head (positioned nicely above the horns)
         int tagTextW = this.font.width(username);
         int tagW = tagTextW + 16;
         int tagH = 16;
         int tagX = cx - tagW / 2;
-        int tagY = headY - 22;
-        RenderUtil.fillRoundedRect(g, tagX, tagY, tagW, tagH, 8, 0xC8140F1C);
-        RenderUtil.drawRoundedBorder(g, tagX, tagY, tagW, tagH, 8, RenderUtil.withAlpha(accent, 140));
+        int tagY = headY - 26;
+        RenderUtil.fillRoundedRect(g, tagX, tagY, tagW, tagH, 8, 0xD0140F1C);
+        RenderUtil.drawRoundedBorder(g, tagX, tagY, tagW, tagH, 8, RenderUtil.withAlpha(accent, 150));
         g.drawString(this.font, username, tagX + 8, tagY + 4, 0xFFFFFFFF, true);
     }
 
