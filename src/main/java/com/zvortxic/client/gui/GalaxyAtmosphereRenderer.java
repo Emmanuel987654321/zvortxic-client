@@ -66,19 +66,9 @@ public final class GalaxyAtmosphereRenderer {
     }
 
     public static void renderInGame(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.level == null || mc.options.hideGui) {
-            return;
-        }
-        ZVortxicConfig cfg = ZVortxicClientMod.CONFIG;
-        // Galaxy sky & aurora borealis are now rendered directly in the real 3D world sky via SkyRendererMixin!
-        // Here we only render the gentle relaxing snowfall in-game.
-        if (!cfg.relaxingSnow) {
-            return;
-        }
-        int width = g.guiWidth();
-        int height = g.guiHeight();
-        render(g, width, height, false, false, true, true);
+        // Galaxy sky, aurora borealis, and relaxing snow are now all rendered in true 3D:
+        // - Sky & aurora: SkyRendererMixin (3D skybox cube)
+        // - Snow: ClientTickEvents spawning real 3D ParticleTypes.SNOWFLAKE outdoors
     }
 
     public static void render(GuiGraphics g, int width, int height, boolean galaxy, boolean aurora, boolean snow, boolean inGame) {
