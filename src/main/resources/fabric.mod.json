@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "zvortxic-client",
+  "version": "${version}",
+  "name": "ZVortxic Client",
+  "description": "Custom dark-purple title screen UI featuring your Minecraft skin, username, draggable 3D logo, and visual settings.",
+  "authors": [
+    "ZVortxic_MC"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.zvortxic.client.ZVortxicClientMod"
+    ]
+  },
+  "mixins": [
+    "zvortxic-client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
