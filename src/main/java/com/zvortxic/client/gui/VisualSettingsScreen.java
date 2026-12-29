@@ -28,16 +28,16 @@ public class VisualSettingsScreen extends Screen {
         super.init();
         buttons.clear();
 
-        cardW = Math.min(320, this.width - 40);
-        cardH = 266;
+        cardW = Math.min(340, this.width - 40);
+        cardH = Math.min(328, this.height - 20);
         cardX = (this.width - cardW) / 2;
         cardY = (this.height - cardH) / 2;
 
         int bx = cardX + 20;
         int bw = cardW - 40;
-        int bh = 24;
-        int gap = 6;
-        int y = cardY + 46;
+        int bh = 21;
+        int gap = 5;
+        int y = cardY + 42;
 
         ZVortxicConfig cfg = ZVortxicClientMod.CONFIG;
 
@@ -71,9 +71,27 @@ public class VisualSettingsScreen extends Screen {
         }));
         y += bh + gap;
 
+        buttons.add(new SettingBtn(bx, y, bw, bh, () -> "Galaxy Sky (In-Game): " + (cfg.galaxySky ? "ON" : "OFF"), () -> {
+            cfg.galaxySky = !cfg.galaxySky;
+            cfg.save();
+        }));
+        y += bh + gap;
+
+        buttons.add(new SettingBtn(bx, y, bw, bh, () -> "Aurora Borealis: " + (cfg.auroraBorealis ? "ON" : "OFF"), () -> {
+            cfg.auroraBorealis = !cfg.auroraBorealis;
+            cfg.save();
+        }));
+        y += bh + gap;
+
+        buttons.add(new SettingBtn(bx, y, bw, bh, () -> "Relaxing Snow: " + (cfg.relaxingSnow ? "ON" : "OFF"), () -> {
+            cfg.relaxingSnow = !cfg.relaxingSnow;
+            cfg.save();
+        }));
+        y += bh + gap;
+
         buttons.add(new SettingBtn(bx, y, bw, bh, () -> "Reset Logo & Skin Position", () ->
                 parent.resetHeroPositions()));
-        y += bh + gap + 6;
+        y += bh + gap + 4;
 
         buttons.add(new SettingBtn(bx, y, bw, bh, () -> "Done", this::onClose));
     }
