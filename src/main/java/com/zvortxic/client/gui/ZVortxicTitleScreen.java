@@ -172,8 +172,11 @@ public class ZVortxicTitleScreen extends Screen {
         // 1. Vanilla rotating panorama backdrop
         this.renderPanorama(g, partialTick);
 
-        // 2. Warm dark atmospheric gradient overlay (matches sunset screenshot mood)
+        // 2. Warm dark atmospheric gradient overlay + optional galaxy aurora & relaxing snow
         g.fillGradient(0, 0, this.width, this.height, 0x55201430, 0x99120D1B);
+        if (cfg.galaxySky || cfg.auroraBorealis || cfg.relaxingSnow) {
+            GalaxyAtmosphereRenderer.render(g, this.width, this.height, cfg.galaxySky, cfg.auroraBorealis, cfg.relaxingSnow, false);
+        }
 
         // 3. Soft drifting dust particles
         if (cfg.showParticles) {
