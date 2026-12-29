@@ -19,6 +19,9 @@ public class ZVortxicConfig {
     public boolean showPlayerSkin = true;
     public boolean showWingsAndHalo = true;
     public boolean interactiveDrag = true;
+    public boolean galaxySky = true;
+    public boolean auroraBorealis = true;
+    public boolean relaxingSnow = true;
     public int accentIndex = 0;
     public String customName = "";
 
