@@ -4,7 +4,8 @@
   "package": "com.zvortxic.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "TitleScreenMixin"
+    "TitleScreenMixin",
+    "SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
