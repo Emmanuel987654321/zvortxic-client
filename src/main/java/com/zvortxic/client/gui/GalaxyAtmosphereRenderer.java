@@ -71,12 +71,14 @@ public final class GalaxyAtmosphereRenderer {
             return;
         }
         ZVortxicConfig cfg = ZVortxicClientMod.CONFIG;
-        if (!cfg.galaxySky && !cfg.auroraBorealis && !cfg.relaxingSnow) {
+        // Galaxy sky & aurora borealis are now rendered directly in the real 3D world sky via SkyRendererMixin!
+        // Here we only render the gentle relaxing snowfall in-game.
+        if (!cfg.relaxingSnow) {
             return;
         }
         int width = g.guiWidth();
         int height = g.guiHeight();
-        render(g, width, height, cfg.galaxySky, cfg.auroraBorealis, cfg.relaxingSnow, true);
+        render(g, width, height, false, false, true, true);
     }
 
     public static void render(GuiGraphics g, int width, int height, boolean galaxy, boolean aurora, boolean snow, boolean inGame) {
