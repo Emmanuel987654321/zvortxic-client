@@ -1,6 +1,8 @@
 package com.zvortxic.client;
 
+import com.zvortxic.client.gui.GalaxyAtmosphereRenderer;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +16,7 @@ public class ZVortxicClientMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CONFIG = ZVortxicConfig.load();
+        HudRenderCallback.EVENT.register((guiGraphics, tickCounter) -> GalaxyAtmosphereRenderer.renderInGame(guiGraphics));
         LOGGER.info("ZVortxic Client loaded for Minecraft 1.21.11");
     }
 }
